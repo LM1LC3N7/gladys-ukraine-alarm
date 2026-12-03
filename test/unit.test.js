@@ -2,6 +2,7 @@
 // The pure parts: the API client, the configuration, the location names.
 // -----------------------------------------------------------------------------
 
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError, fetchStatuses, levelOf, parseStatuses, retryAfterMs } from '../src/api.js';
@@ -10,10 +11,12 @@ import { LOCATIONS, fold, locationName, searchLocations } from '../src/locations
 import { tagOf } from '../src/app.js';
 import { answer, statuses } from './helpers/world.js';
 
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
 const call = (response, extra = {}) =>
   fetchStatuses({
     token: 'tok',
-    version: '0.1.0',
+    version: pkg.version,
     fetchImpl: async () => (typeof response === 'function' ? response() : response),
     timeoutMs: 200,
     ...extra,
@@ -106,7 +109,7 @@ test('fetchStatuses: a body that never ends is cut by the timeout', async () => 
   const code = await codeOf(
     fetchStatuses({
       token: 'tok',
-      version: '0.1.0',
+      version: pkg.version,
       timeoutMs: 30,
       fetchImpl: async (url, init) => {
         init.signal.addEventListener('abort', () => body.cancel().catch(() => {}));
@@ -122,7 +125,7 @@ test('fetchStatuses: the token goes to api.alerts.in.ua only', async () => {
   const code = await codeOf(
     fetchStatuses({
       token: 'tok',
-      version: '0.1.0',
+      version: pkg.version,
       timeoutMs: 100,
       url: 'https://evil.example/v2/iot/active_air_raid_alerts.json',
       fetchImpl: async () => {
@@ -209,7 +212,7 @@ test('fetchStatuses: the token goes over https to api.alerts.in.ua only, no user
     const code = await codeOf(
       fetchStatuses({
         token: 'tok',
-        version: '0.1.0',
+        version: pkg.version,
         timeoutMs: 100,
         url,
         fetchImpl: async () => {

@@ -3,6 +3,7 @@
 // a virtual clock that moves.
 // -----------------------------------------------------------------------------
 
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tagOf } from '../src/app.js';
@@ -22,6 +23,8 @@ import {
   TOKEN,
   until,
 } from './helpers/world.js';
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const said = (ack) => ack.data?.message?.en ?? ack.data?.en ?? String(ack.data ?? ack.error);
 const text = (env) => env.gladys.fake.connectionStatus?.message?.en ?? '';
@@ -55,7 +58,9 @@ test('the request: v2 statuses, token in the Authorization header only, own User
   assert.equal(first.init.headers.Accept, 'application/json');
   assert.match(
     first.init.headers['User-Agent'],
-    /^gladys-ukraine-alarm\/0\.1\.0 \(\+https:\/\/github\.com\/LM1LC3N7\/gladys-ukraine-alarm\)$/,
+    new RegExp(
+      `^gladys-ukraine-alarm/${pkg.version.replaceAll('.', '\\.')} \\(\\+https://github\\.com/LM1LC3N7/gladys-ukraine-alarm\\)$`,
+    ),
   );
   assert.equal(first.init.redirect, 'manual');
   assert.equal(first.init.headers['If-Modified-Since'], undefined);

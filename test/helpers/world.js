@@ -4,6 +4,7 @@
 // reading it twice is caught).
 // -----------------------------------------------------------------------------
 
+import { readFileSync } from 'node:fs';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { App } from '../../src/app.js';
 import { buildDevice } from '../../src/devices.js';
@@ -11,6 +12,8 @@ import { normalizeConfig } from '../../src/config.js';
 import { registerHandlers } from '../../src/handlers.js';
 import { createMemoryStore } from '../../src/store.js';
 import { createFakeClock } from './fakeTimers.js';
+
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 export const SELECTOR = 'ukraine-alarm';
 export const SECOND = 1000;
@@ -96,7 +99,7 @@ export async function setup({
   const log = (...args) => lines.push(args.map(String).join(' '));
   const app = new App({
     gladys,
-    version: '0.1.0',
+    version: pkg.version,
     fetchImpl: (...args) => net.fetch(...args),
     now: () => clock.now + wall.offset,
     monotonic: () => clock.now + (drift += 0.001),

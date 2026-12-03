@@ -5,6 +5,7 @@
 // Everything is stopped in t.after, so a failure never leaves a timer alive.
 // -----------------------------------------------------------------------------
 
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -12,6 +13,8 @@ import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { App } from '../src/app.js';
 import { createMemoryStore } from '../src/store.js';
 import { createdDevices, statuses } from './helpers/world.js';
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const SPEED = 100;
 const INTERVAL = 30_000;
@@ -58,7 +61,7 @@ test('real clock: reads at 0, the interval and twice the interval; timers bounde
   const quiet = () => {};
   const app = new App({
     gladys,
-    version: '0.1.0',
+    version: pkg.version,
     // The requests of the app, sent to the local server instead.
     fetchImpl: (url, init) => {
       const local = new URL(url);
